@@ -1,0 +1,66 @@
+{
+  "tiktokPackages": [
+    "com.zhiliaoapp.musically",
+    "com.ss.android.ugc.trill"
+  ],
+  "playStorePackage": "com.android.vending",
+  "tiktok": {
+    "createButton": {
+      "texts": ["+"],
+      "contentDescriptions": ["Create", "إنشاء", "Post", "نشر"],
+      "viewIds": ["com.zhiliaoapp.musically:id/create_tab", "com.ss.android.ugc.trill:id/create_tab"]
+    },
+    "liveTab": {
+      "texts": ["LIVE", "لايف", "بث مباشر"],
+      "contentDescriptions": ["LIVE", "لايف", "بث مباشر"],
+      "viewIds": []
+    },
+    "mobileGamingMode": {
+      "texts": ["Mobile Gaming", "ألعاب الجوال", "ألعاب الهاتف", "Device Camera", "كاميرا الجهاز"],
+      "contentDescriptions": ["Mobile Gaming", "ألعاب الجوال"],
+      "viewIds": []
+    },
+    "titleInput": {
+      "texts": ["Add a title", "أضف عنواناً", "أضف عنوانا", "Add a title to chat"],
+      "contentDescriptions": ["Title", "العنوان"],
+      "viewIds": ["com.zhiliaoapp.musically:id/live_title_edit", "com.ss.android.ugc.trill:id/live_title_edit"]
+    },
+    "goLiveButton": {
+      "texts": ["Go LIVE", "بدء البث المباشر", "بدء LIVE", "ابدأ البث"],
+      "contentDescriptions": ["Go LIVE", "بدء البث المباشر"],
+      "viewIds": []
+    },
+    "endLiveButton": {
+      "texts": ["End now", "إنهاء الآن", "إنهاء", "End LIVE"],
+      "contentDescriptions": ["Close", "إغلاق", "End LIVE", "إنهاء البث"],
+      "viewIds": []
+    },
+    "safetyStopKeywords": [
+      "Log in", "Sign up", "تسجيل الدخول", "إنشاء حساب",
+      "Verify to continue", "Drag the puzzle", "تحقق للمتابعة", "أكمل التحقق",
+      "Account suspended", "LIVE access suspended", "تم تعليق", "مقيد", "حظر"
+    ]
+  },
+  "playStore": {
+    "searchBar": {
+      "texts": ["Search apps & games", "Search for apps", "البحث عن التطبيقات والألعاب", "البحث عن تطبيقات"],
+      "contentDescriptions": ["Search", "بحث"],
+      "viewIds": ["com.android.vending:id/search_bar_hint"]
+    },
+    "installButton": {
+      "texts": ["Install", "تثبيت"],
+      "contentDescriptions": ["Install", "تثبيت"],
+      "viewIds": []
+    },
+    "openButton": {
+      "texts": ["Open", "فتح", "Play", "تشغيل"],
+      "contentDescriptions": ["Open", "فتح"],
+      "viewIds": []
+    },
+    "paidPriceIndicators": ["SAR", "USD", "$", "ر.س", "Buy", "شراء"],
+    "manualApprovalKeywords": [
+      "Play Protect", "Blocked by Play Protect", "Install anyway", "التثبيت على أي حال",
+      "Allow from this source", "السماح من هذا المصدر"
+    ]
+  }
+}

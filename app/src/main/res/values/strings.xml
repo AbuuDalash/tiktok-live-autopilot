@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Saudi Live Autopilot</string>
+    <string name="accessibility_service_label">Saudi Live Autopilot Service</string>
+    <string name="accessibility_service_description">Assists with launching, demonstrating apps, and stopping TikTok Live sessions on your device.</string>
+</resources>

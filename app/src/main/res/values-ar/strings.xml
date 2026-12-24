@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">البث السعودي التلقائي</string>
+    <string name="accessibility_service_label">خدمة البث السعودي التلقائي</string>
+    <string name="accessibility_service_description">تساعد في تشغيل وإدارة وإيقاف بث تيك توك المباشر وعرض التطبيقات على جهازك.</string>
+</resources>
