@@ -1,11 +1,8 @@
 package com.saudilive.autopilot.ui
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -53,7 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
 import com.saudilive.autopilot.R
 import com.saudilive.autopilot.accessibility.AutopilotAccessibilityService
 import com.saudilive.autopilot.data.AppDatabase
@@ -141,8 +138,7 @@ private fun DashboardTab(permissionRefreshTick: Int) {
         pm.isIgnoringBatteryOptimizations(context.packageName)
     }
     val notifOk = remember(permissionRefreshTick) {
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
     val installOk = remember(permissionRefreshTick) { context.packageManager.canRequestPackageInstalls() }
 

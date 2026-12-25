@@ -3,7 +3,6 @@ package com.saudilive.autopilot.ui
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -40,7 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
 import com.saudilive.autopilot.R
 import com.saudilive.autopilot.accessibility.AutopilotAccessibilityService
 import com.saudilive.autopilot.data.AppPreferences
@@ -107,8 +106,7 @@ private fun PermissionSetupScreen(
             accessibilityGranted = AutopilotAccessibilityService.isRunning(),
             overlayGranted = Settings.canDrawOverlays(context),
             batteryGranted = powerManager.isIgnoringBatteryOptimizations(context.packageName),
-            notificationGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
+            notificationGranted = NotificationManagerCompat.from(context).areNotificationsEnabled(),
             installGranted = context.packageManager.canRequestPackageInstalls()
         )
     }
