@@ -1,0 +1,20 @@
+{
+  "name": "البث السعودي التلقائي — ويب",
+  "short_name": "البث السعودي",
+  "description": "مسرح بث مباشر سعودي تفاعلي مع تعليق صوتي عربي وجدولة محلية في المتصفح.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar-SA",
+  "background_color": "#071b15",
+  "theme_color": "#0a2e24",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

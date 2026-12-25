@@ -1,0 +1,35 @@
+name: Build web app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/sw.js
+      - name: Validate static assets
+        run: |
+          python3 -c "import json,xml.etree.ElementTree as ET; json.load(open('web/manifest.webmanifest')); ET.parse('web/icon.svg'); required=['web/index.html','web/styles.css','web/app.js','web/sw.js']; assert all(open(path,encoding='utf-8').read().strip() for path in required); print('web assets valid')"
+      - name: Package static web app
+        run: |
+          cd web
+          zip -qr ../saudi-live-web.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saudi-live-web
+          path: saudi-live-web.zip
+          if-no-files-found: error

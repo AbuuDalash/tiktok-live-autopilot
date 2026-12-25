@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b15">
+  <meta name="description" content="منصة ويب سعودية لإدارة مسرح البث المباشر والتفاعل والتعليق الصوتي العربي.">
+  <title>البث السعودي التلقائي — ويب</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Saudi Live Autopilot Web</p>
+        <h1>البث السعودي التلقائي</h1>
+      </div>
+      <button id="installButton" class="ghost hidden" type="button">تثبيت التطبيق</button>
+    </header>
+
+    <main>
+      <section id="dashboardPage" class="page active" aria-labelledby="dashboardTab">
+        <div class="status-card hero-card">
+          <div class="status-ring" id="statusRing"></div>
+          <div class="hero-copy">
+            <span class="label">حالة البث</span>
+            <h2 id="liveStatus">متوقف</h2>
+            <p id="activeTitle">اضغط «ابدأ الآن» لاختيار عنوان سعودي جديد وتشغيل المسرح.</p>
+            <p id="runtimeMeta" class="muted">لا توجد جلسة نشطة.</p>
+          </div>
+        </div>
+
+        <div class="actions-grid">
+          <button id="startButton" class="primary" type="button">ابدأ الآن</button>
+          <button id="stopButton" class="danger" type="button">إيقاف البث الآن</button>
+          <button id="stageButton" class="secondary" type="button">فتح مسرح البث</button>
+          <button id="newTitleButton" class="secondary" type="button">توليد عنوان جديد</button>
+        </div>
+
+        <section class="panel">
+          <div class="panel-row">
+            <div>
+              <h3>الجدولة اليومية بتوقيت الرياض</h3>
+              <p id="scheduleSummary" class="muted">نافذة الذروة 21:00–02:00 مع عشوائية ±25 دقيقة</p>
+              <p id="nextSchedule" class="schedule-time"></p>
+            </div>
+            <label class="switch">
+              <input id="autoScheduleToggle" type="checkbox">
+              <span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel web-notice">
+          <h3>لا توجد صلاحيات مقيدة هنا</h3>
+          <p>نسخة الويب تعمل داخل المتصفح ولا تحتاج Accessibility أو العرض فوق التطبيقات. لا تستطيع التحكم داخل تطبيق TikTok نفسه؛ هي مسرح وإدارة محتوى كاملة تعمل بجانب البث.</p>
+          <button id="notificationButton" class="ghost" type="button">تفعيل إشعارات المتصفح اختياريًا</button>
+        </section>
+
+        <section class="panel metrics-grid" aria-label="مقاييس الجلسة">
+          <div>
+            <span class="label">الهدف</span>
+            <strong id="goalMetric">35%</strong>
+          </div>
+          <div>
+            <span class="label">مدة الجلسة</span>
+            <strong id="elapsedMetric">00:00</strong>
+          </div>
+          <div>
+            <span class="label">الصوت</span>
+            <strong id="voiceMetric">جاهز</strong>
+          </div>
+        </section>
+      </section>
+
+      <section id="stagePage" class="page" aria-labelledby="stageTab">
+        <div class="stage" id="stageSurface">
+          <div class="stage-topline">
+            <div>
+              <p class="eyebrow">مسرح البث المباشر</p>
+              <h2 id="stageTitle">تحدي البث المباشر السعودي</h2>
+            </div>
+            <button id="fullscreenButton" class="ghost light" type="button">ملء الشاشة</button>
+          </div>
+
+          <div class="countdown-pill">السؤال التالي خلال: <strong id="countdown">30</strong> ثانية</div>
+
+          <article class="question-card">
+            <span id="questionCategory" class="category">تحدي الثقافة السعودية</span>
+            <h3 id="questionText">ما هي أكبر منطقة إدارية في المملكة العربية السعودية من حيث المساحة؟</h3>
+            <div id="questionOptions" class="options-list"></div>
+          </article>
+
+          <div class="goal-area">
+            <div class="goal-label">
+              <span>هدف اللايكات والدعم المباشر</span>
+              <strong id="goalProgressText">35%</strong>
+            </div>
+            <div class="progress-track"><div id="goalProgressBar" class="progress-fill"></div></div>
+            <p id="questionCta" class="cta">اكتب رقم الإجابة بالتعليقات وكبّس الشاشة!</p>
+          </div>
+
+          <div class="stage-controls">
+            <button id="speakButton" class="primary" type="button">قراءة السؤال صوتيًا</button>
+            <button id="nextQuestionButton" class="secondary light" type="button">السؤال التالي</button>
+            <button id="muteButton" class="ghost light" type="button">كتم الصوت</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="settingsPage" class="page" aria-labelledby="settingsTab">
+        <form id="settingsForm" class="settings-form">
+          <section class="panel">
+            <h3>إعدادات الذكاء الاصطناعي اختيارية</h3>
+            <p class="muted">بدون مفتاح API تعمل العناوين السعودية المحلية تلقائيًا. المفتاح يُحفظ في متصفحك فقط.</p>
+            <label>API Key
+              <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-...">
+            </label>
+            <label>Base URL
+              <input id="baseUrlInput" type="url" dir="ltr" placeholder="https://api.openai.com/v1">
+            </label>
+            <label>Model
+              <input id="modelInput" type="text" dir="ltr" placeholder="gpt-4o-mini">
+            </label>
+          </section>
+
+          <section class="panel">
+            <h3>المحتوى والصوت</h3>
+            <label>نمط المحتوى
+              <select id="contentModeInput">
+                <option value="AUTO">تلقائي</option>
+                <option value="LIVE_STAGE">مسرح البث</option>
+                <option value="APP_TUTORIALS">شرح التطبيقات كنص وصوت فقط</option>
+              </select>
+            </label>
+            <label>سرعة التعليق الصوتي <span id="ttsRateValue">1.00x</span>
+              <input id="ttsRateInput" type="range" min="0.7" max="1.4" step="0.05">
+            </label>
+            <div class="two-columns">
+              <label>مدة البث بالدقائق
+                <input id="durationInput" type="number" min="15" max="480">
+              </label>
+              <label>تفاوت الإنهاء ±دقيقة
+                <input id="varianceInput" type="number" min="0" max="60">
+              </label>
+              <label>ساعة البداية AST
+                <input id="startHourInput" type="number" min="0" max="23">
+              </label>
+              <label>ساعة النهاية AST
+                <input id="endHourInput" type="number" min="0" max="23">
+              </label>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>تنبيهات تيليجرام اختيارية</h3>
+            <label>Bot Token
+              <input id="telegramTokenInput" type="password" dir="ltr" autocomplete="off">
+            </label>
+            <label>Chat ID
+              <input id="telegramChatInput" type="text" dir="ltr">
+            </label>
+          </section>
+
+          <button class="primary save-button" type="submit">حفظ الإعدادات</button>
+          <p id="settingsSaved" class="success hidden">تم حفظ الإعدادات.</p>
+        </form>
+      </section>
+
+      <section id="logsPage" class="page" aria-labelledby="logsTab">
+        <div class="panel logs-panel">
+          <div class="panel-row">
+            <h3>سجل النشاط</h3>
+            <button id="clearLogsButton" class="ghost" type="button">مسح السجل</button>
+          </div>
+          <div id="logsList" class="logs-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button id="dashboardTab" class="active" type="button" data-page="dashboardPage">الرئيسية</button>
+      <button id="stageTab" type="button" data-page="stagePage">المسرح</button>
+      <button id="settingsTab" type="button" data-page="settingsPage">الإعدادات</button>
+      <button id="logsTab" type="button" data-page="logsPage">السجلات</button>
+    </nav>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -9,6 +9,23 @@ Standalone Android (Kotlin + Jetpack Compose) app designed to run directly on-de
 - **Foreground Orchestration & Safety (`service/LiveSessionForegroundService.kt`, `service/DeviceHealthMonitor.kt`, `service/DailyScheduler.kt`, `service/AlertNotifier.kt`)**: Persistent `ForegroundService` + partial `WakeLock`, `Asia/Riyadh` (UTC+3) daily peak scheduler with randomized ±25 min offset, thermal (`>= 42°C`) and low-battery (`<= 15%` unplugged) safety stops, and local + Telegram alerts.
 - **UI (`ui/MainActivity.kt`, `ui/LiveStageActivity.kt`)**: Setup checklist, Start Now / Daily Auto-Schedule / Stop Live Now controls, Settings screen, live status card, activity log viewer, and full-screen Saudi Arabic trivia/poll/goal stage (`FLAG_KEEP_SCREEN_ON`).
 
+## Web Version (No Android Restricted Settings)
+
+The `web/` directory is a standalone Arabic RTL web app version of the live stage and control dashboard. It does **not** use Android Accessibility, overlay, battery, or install permissions, because browsers cannot control the TikTok Android app. It provides the interactive Saudi live stage, rotating questions/polls/goals, Arabic browser text-to-speech, offline/AI title generation, local activity logs, Riyadh scheduling, optional browser notifications, optional Telegram alerts, and PWA installation/offline caching.
+
+Run locally with any static file server:
+
+```bash
+cd web
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080`. To use it on a phone, host the `web/` directory on any static host (GitHub Pages, Netlify, Cloudflare Pages, or your own HTTPS server) and open that HTTPS URL in the phone browser. The GitHub Actions **Build web app** workflow packages the same files as the `saudi-live-web` artifact.
+
+### حدود نسخة الويب
+
+نسخة الويب لا تستطيع الضغط داخل تطبيق تيك توك أو تشغيل/إيقاف البث نيابة عنك لأن هذا يتطلب Accessibility في أندرويد. هي نسخة كاملة للمسرح والتفاعل والتعليق الصوتي والجدولة والإعدادات والسجلات، وتعمل بجانب البث بدون مشكلة `Controlled by Restricted Setting`.
+
 ## Build the APK
 
 ### Option 1: GitHub Actions (Recommended — Download `app-debug.apk` Directly)
