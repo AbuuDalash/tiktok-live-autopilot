@@ -11,7 +11,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,9 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.saudilive.autopilot.R
 import com.saudilive.autopilot.accessibility.AutopilotAccessibilityService
 import com.saudilive.autopilot.data.AppDatabase
 import com.saudilive.autopilot.data.AppPreferences
@@ -67,29 +68,29 @@ import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
-    private val notificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val permissionRefreshTick = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
         setContent {
             MaterialTheme {
-                AutopilotRootScreen()
+                AutopilotRootScreen(permissionRefreshTick.intValue)
             }
         }
+        if (!AppPreferences(this).permissionSetupCompleted) {
+            startActivity(Intent(this, PermissionSetupActivity::class.java))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        permissionRefreshTick.intValue++
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AutopilotRootScreen() {
+private fun AutopilotRootScreen(permissionRefreshTick: Int) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Dashboard", "Settings", "Logs")
 
@@ -117,7 +118,7 @@ private fun AutopilotRootScreen() {
                 .padding(16.dp)
         ) {
             when (selectedTab) {
-                0 -> DashboardTab()
+                0 -> DashboardTab(permissionRefreshTick)
                 1 -> SettingsTab()
                 2 -> LogsTab()
             }
@@ -126,20 +127,24 @@ private fun AutopilotRootScreen() {
 }
 
 @Composable
-private fun DashboardTab() {
+private fun DashboardTab(permissionRefreshTick: Int) {
     val context = LocalContext.current
     val prefs = remember { AppPreferences(context) }
     val runtime by LiveSessionForegroundService.state.collectAsState()
     var autoSchedule by remember { mutableStateOf(prefs.dailyAutoScheduleEnabled) }
     val health = remember(runtime) { DeviceHealthMonitor.read(context) }
 
-    val a11yOk = AutopilotAccessibilityService.isRunning()
-    val overlayOk = Settings.canDrawOverlays(context)
-    val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-    val batteryOk = pm.isIgnoringBatteryOptimizations(context.packageName)
-    val notifOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    val installOk = context.packageManager.canRequestPackageInstalls()
+    val a11yOk = remember(permissionRefreshTick) { AutopilotAccessibilityService.isRunning() }
+    val overlayOk = remember(permissionRefreshTick) { Settings.canDrawOverlays(context) }
+    val batteryOk = remember(permissionRefreshTick) {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        pm.isIgnoringBatteryOptimizations(context.packageName)
+    }
+    val notifOk = remember(permissionRefreshTick) {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
+    val installOk = remember(permissionRefreshTick) { context.packageManager.canRequestPackageInstalls() }
 
     Column(
         modifier = Modifier
@@ -217,6 +222,15 @@ private fun DashboardTab() {
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Preview Built-In Live Stage (Arabic)")
+        }
+
+        OutlinedButton(
+            onClick = {
+                context.startActivity(Intent(context, PermissionSetupActivity::class.java))
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.open_permission_setup))
         }
 
         Card(modifier = Modifier.fillMaxWidth()) {
