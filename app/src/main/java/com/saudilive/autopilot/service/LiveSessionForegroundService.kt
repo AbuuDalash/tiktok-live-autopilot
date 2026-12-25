@@ -171,9 +171,10 @@ class LiveSessionForegroundService : Service() {
                 break
             }
 
-            a11y.detectSafetyStopReason(a11y.loadConfig())?.let { reason ->
-                log(db, "ERROR", reason)
-                AlertNotifier.sendAlert(this, "Safety Boundary Triggered", reason)
+            val safetyReason = a11y.detectSafetyStopReason(a11y.loadConfig())
+            if (safetyReason != null) {
+                log(db, "ERROR", safetyReason)
+                AlertNotifier.sendAlert(this, "Safety Boundary Triggered", safetyReason)
                 break
             }
 
