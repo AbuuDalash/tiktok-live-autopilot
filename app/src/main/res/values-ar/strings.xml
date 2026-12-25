@@ -12,6 +12,7 @@
     <string name="permission_accessibility_description">مطلوبة للتحكم في بث تيك توك وعرض التطبيقات.</string>
     <string name="permission_overlay">العرض فوق التطبيقات الأخرى</string>
     <string name="permission_overlay_description">مطلوبة لأدوات التحكم وعناصر البث فوق التطبيقات.</string>
+    <string name="permission_overlay_unavailable_description">غير متاحة على أجهزة Android Go أو الأجهزة منخفضة الذاكرة التي تعمل بأندرويد 10 أو أحدث؛ يمكن إكمال الإعداد بدونها.</string>
     <string name="permission_battery">استثناء تحسين البطارية</string>
     <string name="permission_battery_description">يساعد أندرويد على إبقاء جلسات البث الطويلة تعمل.</string>
     <string name="permission_notifications">الإشعارات</string>

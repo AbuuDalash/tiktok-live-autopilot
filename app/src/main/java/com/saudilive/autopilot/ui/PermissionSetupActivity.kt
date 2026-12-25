@@ -1,6 +1,7 @@
 package com.saudilive.autopilot.ui
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -82,12 +83,16 @@ class PermissionSetupActivity : ComponentActivity() {
 private data class PermissionStates(
     val accessibilityGranted: Boolean,
     val overlayGranted: Boolean,
+    val overlayAvailable: Boolean,
     val batteryGranted: Boolean,
     val notificationGranted: Boolean,
     val installGranted: Boolean
 ) {
+    val overlayRequirementMet: Boolean
+        get() = !overlayAvailable || overlayGranted
+
     val requiredGranted: Boolean
-        get() = accessibilityGranted && overlayGranted && batteryGranted && notificationGranted
+        get() = accessibilityGranted && overlayRequirementMet && batteryGranted && notificationGranted
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,6 +110,7 @@ private fun PermissionSetupScreen(
         PermissionStates(
             accessibilityGranted = AutopilotAccessibilityService.isRunning(),
             overlayGranted = Settings.canDrawOverlays(context),
+            overlayAvailable = isSystemAlertWindowAvailable(context),
             batteryGranted = powerManager.isIgnoringBatteryOptimizations(context.packageName),
             notificationGranted = NotificationManagerCompat.from(context).areNotificationsEnabled(),
             installGranted = context.packageManager.canRequestPackageInstalls()
@@ -123,7 +129,7 @@ private fun PermissionSetupScreen(
     val openNextPermission = {
         when {
             !states.accessibilityGranted -> openAccessibilitySettings(context)
-            !states.overlayGranted -> openOverlaySettings(context)
+            !states.overlayRequirementMet -> openOverlaySettings(context)
             !states.batteryGranted -> openBatterySettings(context)
             !states.notificationGranted -> requestNotificationsOnce()
             else -> onFinish()
@@ -183,10 +189,17 @@ private fun PermissionSetupScreen(
                     )
                     PermissionStatusRow(
                         title = stringResource(R.string.permission_overlay),
-                        description = stringResource(R.string.permission_overlay_description),
+                        description = stringResource(
+                            if (states.overlayAvailable) {
+                                R.string.permission_overlay_description
+                            } else {
+                                R.string.permission_overlay_unavailable_description
+                            }
+                        ),
                         granted = states.overlayGranted,
-                        optional = false,
+                        optional = !states.overlayAvailable,
                         actionText = stringResource(R.string.open_settings),
+                        showAction = states.overlayAvailable,
                         onAction = { openOverlaySettings(context) }
                     )
                     PermissionStatusRow(
@@ -252,6 +265,7 @@ private fun PermissionStatusRow(
     granted: Boolean,
     optional: Boolean,
     actionText: String,
+    showAction: Boolean = true,
     onAction: () -> Unit
 ) {
     Row(
@@ -274,12 +288,17 @@ private fun PermissionStatusRow(
                 color = if (granted) Color(0xFF1B5E20) else MaterialTheme.colorScheme.error
             )
         }
-        if (!granted) {
+        if (!granted && showAction) {
             OutlinedButton(onClick = onAction) {
                 Text(actionText)
             }
         }
     }
+}
+
+internal fun isSystemAlertWindowAvailable(context: Context): Boolean {
+    val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !activityManager.isLowRamDevice
 }
 
 private fun openAccessibilitySettings(context: Context) {

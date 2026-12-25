@@ -12,6 +12,7 @@
     <string name="permission_accessibility_description">Required to control TikTok Live and demonstrate apps.</string>
     <string name="permission_overlay">Display over other apps</string>
     <string name="permission_overlay_description">Required for controls and live overlays.</string>
+    <string name="permission_overlay_unavailable_description">Not available on Android Go or low-memory devices running Android 10 or newer; setup can continue without it.</string>
     <string name="permission_battery">Battery optimization exemption</string>
     <string name="permission_battery_description">Helps Android keep long live sessions running.</string>
     <string name="permission_notifications">Notifications</string>

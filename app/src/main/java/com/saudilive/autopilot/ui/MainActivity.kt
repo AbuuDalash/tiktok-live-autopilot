@@ -132,7 +132,9 @@ private fun DashboardTab(permissionRefreshTick: Int) {
     val health = remember(runtime) { DeviceHealthMonitor.read(context) }
 
     val a11yOk = remember(permissionRefreshTick) { AutopilotAccessibilityService.isRunning() }
-    val overlayOk = remember(permissionRefreshTick) { Settings.canDrawOverlays(context) }
+    val overlayOk = remember(permissionRefreshTick) {
+        !isSystemAlertWindowAvailable(context) || Settings.canDrawOverlays(context)
+    }
     val batteryOk = remember(permissionRefreshTick) {
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         pm.isIgnoringBatteryOptimizations(context.packageName)
