@@ -37,6 +37,33 @@ const slides = [
   }
 ];
 
+const tutorialSlides = [
+  {
+    category: "شرح تطبيق مجاني — CapCut",
+    question: "كيف تبدأ مونتاج سريع واحترافي في CapCut؟",
+    options: ["1) افتح مشروعًا جديدًا وأضف المقاطع", "2) استخدم القص والانتقالات والنصوص", "3) صدّر بالجودة المناسبة لتيك توك"],
+    cta: "اكتب اسم تطبيق تريد شرحه في البث القادم!"
+  },
+  {
+    category: "شرح تطبيق مجاني — Canva",
+    question: "كيف تصمم غلاف بث أو منشور جذاب في Canva؟",
+    options: ["1) اختر قالبًا مناسبًا", "2) غيّر النص والألوان والصور", "3) حمّل التصميم بصيغة PNG أو MP4"],
+    cta: "شاركنا نوع التصاميم التي تريد شرحها!"
+  },
+  {
+    category: "شرح أدوات ذكاء اصطناعي",
+    question: "كيف تستخدم أدوات الذكاء الاصطناعي لكتابة أفكار محتوى يومي؟",
+    options: ["1) اكتب وصفًا واضحًا لجمهورك", "2) اطلب 10 أفكار قصيرة باللهجة السعودية", "3) اختر فكرة وجرّبها مباشرة"],
+    cta: "اسأل بالتعليقات عن أي أداة ذكاء اصطناعي تريد تجربتها!"
+  },
+  {
+    category: "شرح تطبيقات الإنتاجية",
+    question: "ما أسهل طريقة لتنظيم مهامك اليومية من الجوال؟",
+    options: ["1) سجل المهام فورًا", "2) رتبها بثلاث أولويات فقط", "3) راجع إنجازك آخر اليوم"],
+    cta: "قل لنا هل تريد شرح Notion أم Microsoft To Do أم Google Keep!"
+  }
+];
+
 const offlineSaudiTitles = [
   "سوالف وتحدي أسئلة الرياض الليلة — حياكم",
   "أقوى تطبيقات مجانية لجوالك اليوم مع شرح مباشر",
@@ -173,9 +200,14 @@ function renderDashboard() {
   el("voiceMetric").textContent = settings.muted ? "مكتوم" : speakSupported() ? "جاهز" : "غير مدعوم";
 }
 
+function getActiveSlides() {
+  return state.runtime.mode === "APP_TUTORIALS" ? tutorialSlides : slides;
+}
+
 function renderStage() {
   const runtime = state.runtime;
-  const slide = slides[runtime.slideIndex % slides.length];
+  const activeSlides = getActiveSlides();
+  const slide = activeSlides[runtime.slideIndex % activeSlides.length];
   el("stageTitle").textContent = runtime.title || "تحدي البث المباشر السعودي";
   el("countdown").textContent = runtime.countdown;
   el("questionCategory").textContent = slide.category;
@@ -406,7 +438,7 @@ function tick() {
 
 function nextSlide(announce = true) {
   const runtime = state.runtime;
-  runtime.slideIndex = (runtime.slideIndex + 1) % slides.length;
+  runtime.slideIndex = (runtime.slideIndex + 1) % getActiveSlides().length;
   runtime.countdown = 30;
   runtime.goalProgress = Math.max(20, (runtime.goalProgress + 7) % 95);
   saveState();
@@ -431,7 +463,8 @@ function speak(text) {
 }
 
 function speakCurrentSlide() {
-  const slide = slides[state.runtime.slideIndex % slides.length];
+  const activeSlides = getActiveSlides();
+  const slide = activeSlides[state.runtime.slideIndex % activeSlides.length];
   speak(`${slide.category}. ${slide.question}. الخيارات: ${slide.options.join("، ")}. ${slide.cta}`);
 }
 
