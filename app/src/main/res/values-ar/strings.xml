@@ -29,4 +29,6 @@
     <string name="permissions_incomplete">بعض الصلاحيات المطلوبة ما زالت غير مفعّلة.</string>
     <string name="hide_permission_setup">لا تعرض هذا الإعداد تلقائيًا مرة أخرى</string>
     <string name="open_permission_setup">إعداد الصلاحيات</string>
+    <string name="auto_screen_capture_title">الموافقة التلقائية على مشاركة الشاشة</string>
+    <string name="auto_screen_capture_body">اختياري. عند تفعيله سيحاول التطبيق قبول نافذة تصوير الشاشة في تيك توك واختيار الشاشة بأكملها حتى يبدأ البث دون تدخل. مشاركة الشاشة كاملة قد تعرض الإشعارات أو التطبيقات الأخرى للمشاهدين؛ فعّل هذا فقط على جهاز مخصص للبث.</string>
 </resources>

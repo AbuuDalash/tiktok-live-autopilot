@@ -29,4 +29,6 @@
     <string name="permissions_incomplete">Some required permissions are still missing.</string>
     <string name="hide_permission_setup">Do not show this setup automatically again</string>
     <string name="open_permission_setup">Permissions Setup</string>
+    <string name="auto_screen_capture_title">Automatic screen-sharing approval</string>
+    <string name="auto_screen_capture_body">Optional. When enabled, the app will try to accept TikTok screen capture prompts and choose Entire screen so broadcasts can start unattended. Entire screen may expose notifications or other apps to viewers; enable this only on a dedicated streaming device.</string>
 </resources>

@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.saudilive.autopilot.config.NodeSelector
 import com.saudilive.autopilot.config.SelectorConfig
 import com.saudilive.autopilot.config.SelectorRepository
+import com.saudilive.autopilot.data.AppPreferences
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -112,11 +113,16 @@ class AutopilotAccessibilityService : AccessibilityService() {
         }
         humanDelay(2000, 3200)
 
-        val projectionAccepted = acceptScreenCaptureConsentIfPresent(onLog)
-        if (projectionAccepted) {
-            onLog("Screen capture consent accepted automatically.")
+        val autoApproveCapture = AppPreferences(this).autoApproveScreenCapture
+        if (autoApproveCapture) {
+            val projectionAccepted = acceptScreenCaptureConsentIfPresent(onLog)
+            if (projectionAccepted) {
+                onLog("Screen capture consent accepted automatically.")
+            } else {
+                onLog("No screen capture prompt was auto-accepted; Android may block this prompt on some versions.")
+            }
         } else {
-            onLog("No screen capture prompt was auto-accepted; Android may block this prompt on some versions.")
+            onLog("Automatic screen capture approval is disabled; approve the Android prompt if it appears.")
         }
         return Result.success(Unit)
     }
