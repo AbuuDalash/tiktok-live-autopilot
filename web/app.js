@@ -2,6 +2,7 @@
 
 const STORAGE_KEY = "saudi-live-autopilot-web-v1";
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000;
+const MISSED_SCHEDULE_GRACE_MS = 10 * 60 * 1000;
 
 const slides = [
   {
@@ -378,9 +379,15 @@ function tick() {
   const now = Date.now();
 
   if (state.settings.dailyAutoScheduleEnabled && !runtime.running && runtime.nextScheduledAt && now >= runtime.nextScheduledAt) {
-    runtime.nextScheduledAt = computeNextSchedule();
-    saveState();
-    startLive("schedule");
+    if (now - runtime.nextScheduledAt <= MISSED_SCHEDULE_GRACE_MS) {
+      runtime.nextScheduledAt = computeNextSchedule();
+      saveState();
+      startLive("schedule");
+    } else {
+      runtime.nextScheduledAt = computeNextSchedule();
+      saveState();
+      addLog("تم تخطي موعد مجدول فات أثناء إغلاق الصفحة، وحُدد الموعد التالي.");
+    }
   }
 
   if (runtime.running) {
