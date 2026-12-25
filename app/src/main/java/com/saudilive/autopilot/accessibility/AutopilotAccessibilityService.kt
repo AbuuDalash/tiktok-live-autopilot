@@ -112,8 +112,45 @@ class AutopilotAccessibilityService : AccessibilityService() {
         }
         humanDelay(2000, 3200)
 
-        onLog("TikTok Go LIVE triggered. If Android shows a MediaProjection prompt, approve it on screen.")
+        val projectionAccepted = acceptScreenCaptureConsentIfPresent(onLog)
+        if (projectionAccepted) {
+            onLog("Screen capture consent accepted automatically.")
+        } else {
+            onLog("No screen capture prompt was auto-accepted; Android may block this prompt on some versions.")
+        }
         return Result.success(Unit)
+    }
+
+    suspend fun acceptScreenCaptureConsentIfPresent(onLog: (String) -> Unit): Boolean {
+        val config = loadConfig()
+        repeat(8) {
+            val root = rootInActiveWindow
+            if (root != null) {
+                val visibleText = collectVisibleText(root).lowercase()
+                val promptVisible = config.mediaProjection.promptKeywords.any { keyword ->
+                    visibleText.contains(keyword.lowercase())
+                }
+                if (promptVisible) {
+                    onLog("Android screen capture consent detected; attempting guided acceptance...")
+                    if (clickSelectorWithRetry(config.mediaProjection.startNowButton, attempts = 1)) {
+                        return true
+                    }
+                    if (clickSelectorWithRetry(config.mediaProjection.singleAppDropdown, attempts = 1)) {
+                        humanDelay(450, 800)
+                        clickSelectorWithRetry(config.mediaProjection.entireScreenOption, attempts = 2)
+                        humanDelay(450, 800)
+                    } else {
+                        clickSelectorWithRetry(config.mediaProjection.entireScreenOption, attempts = 1)
+                        humanDelay(450, 800)
+                    }
+                    if (clickSelectorWithRetry(config.mediaProjection.startNowButton, attempts = 3)) {
+                        return true
+                    }
+                }
+            }
+            delay(700)
+        }
+        return false
     }
 
     suspend fun stopTikTokLiveFlow(onLog: (String) -> Unit) {

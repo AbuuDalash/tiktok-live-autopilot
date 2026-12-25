@@ -20,6 +20,13 @@ data class TikTokSelectors(
     val safetyStopKeywords: List<String> = emptyList()
 )
 
+data class MediaProjectionSelectors(
+    val promptKeywords: List<String> = emptyList(),
+    val singleAppDropdown: NodeSelector = NodeSelector(),
+    val entireScreenOption: NodeSelector = NodeSelector(),
+    val startNowButton: NodeSelector = NodeSelector()
+)
+
 data class PlayStoreSelectors(
     val searchBar: NodeSelector = NodeSelector(),
     val installButton: NodeSelector = NodeSelector(),
@@ -32,6 +39,7 @@ data class SelectorConfig(
     val tiktokPackages: List<String> = listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill"),
     val playStorePackage: String = "com.android.vending",
     val tiktok: TikTokSelectors = TikTokSelectors(),
+    val mediaProjection: MediaProjectionSelectors = MediaProjectionSelectors(),
     val playStore: PlayStoreSelectors = PlayStoreSelectors()
 )
 
