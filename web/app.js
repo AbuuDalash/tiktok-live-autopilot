@@ -390,7 +390,7 @@ function stopLive(reason = "أوقف المستخدم البث.") {
   renderAll();
 }
 
-function computeNextSchedule() {
+function computeNextSchedule(skipCurrentDay = false) {
   const now = Date.now();
   const randomOffsetMinutes = Math.floor(Math.random() * 51) - 25;
   const riyadhNow = new Date(now + RIYADH_OFFSET_MS);
@@ -402,7 +402,8 @@ function computeNextSchedule() {
     randomOffsetMinutes,
     0
   ) - RIYADH_OFFSET_MS;
-  if (candidate <= now) candidate += 24 * 60 * 60 * 1000;
+  if (skipCurrentDay) candidate += 24 * 60 * 60 * 1000;
+  while (candidate <= now) candidate += 24 * 60 * 60 * 1000;
   return candidate;
 }
 
@@ -416,9 +417,9 @@ function tick() {
       saveState();
       startLive("schedule");
     } else {
-      runtime.nextScheduledAt = computeNextSchedule();
+      runtime.nextScheduledAt = computeNextSchedule(true);
       saveState();
-      addLog("تم تخطي موعد مجدول فات أثناء إغلاق الصفحة، وحُدد الموعد التالي.");
+      addLog("تم تخطي موعد مجدول فات أثناء إغلاق الصفحة، وحُدد موعد اليوم التالي.");
     }
   }
 
