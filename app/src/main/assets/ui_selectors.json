@@ -59,7 +59,7 @@
     "startNowButton": {
       "texts": ["Start now", "Start recording", "ابدأ الآن", "بدء الآن", "بدء التسجيل", "بدء المشاركة"],
       "contentDescriptions": ["Start now", "ابدأ الآن", "بدء التسجيل"],
-      "viewIds": ["android:id/button1"]
+      "viewIds": []
     }
   },
   "playStore": {
