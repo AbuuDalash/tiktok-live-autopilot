@@ -68,6 +68,18 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean("daily_auto_schedule_enabled", false)
         set(value) = prefs.edit().putBoolean("daily_auto_schedule_enabled", value).apply()
 
+    var permissionSetupCompleted: Boolean
+        get() = prefs.getBoolean("permission_setup_completed", false)
+        set(value) = prefs.edit().putBoolean("permission_setup_completed", value).apply()
+
+    var notificationPermissionRequested: Boolean
+        get() = prefs.getBoolean("notification_permission_requested", false)
+        set(value) = prefs.edit().putBoolean("notification_permission_requested", value).apply()
+
+    var autoApproveScreenCapture: Boolean
+        get() = prefs.getBoolean("auto_approve_screen_capture", false)
+        set(value) = prefs.edit().putBoolean("auto_approve_screen_capture", value).apply()
+
     var telegramBotToken: String
         get() = prefs.getString("telegram_bot_token", "") ?: ""
         set(value) = prefs.edit().putString("telegram_bot_token", value.trim()).apply()

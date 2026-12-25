@@ -41,6 +41,27 @@
       "Account suspended", "LIVE access suspended", "تم تعليق", "مقيد", "حظر"
     ]
   },
+  "mediaProjection": {
+    "promptKeywords": [
+      "Start recording or casting", "record or cast", "screen capture", "share your screen",
+      "تسجيل الشاشة", "بث الشاشة", "مشاركة الشاشة", "تصوير الشاشة"
+    ],
+    "singleAppDropdown": {
+      "texts": ["Share a single app", "A single app", "Single app", "تطبيق واحد", "مشاركة تطبيق واحد"],
+      "contentDescriptions": ["Share a single app", "تطبيق واحد"],
+      "viewIds": []
+    },
+    "entireScreenOption": {
+      "texts": ["Entire screen", "Share entire screen", "الشاشة بأكملها", "الشاشة كاملة", "مشاركة الشاشة بأكملها"],
+      "contentDescriptions": ["Entire screen", "الشاشة بأكملها", "الشاشة كاملة"],
+      "viewIds": []
+    },
+    "startNowButton": {
+      "texts": ["Start now", "Start recording", "ابدأ الآن", "بدء الآن", "بدء التسجيل", "بدء المشاركة"],
+      "contentDescriptions": ["Start now", "ابدأ الآن", "بدء التسجيل"],
+      "viewIds": []
+    }
+  },
   "playStore": {
     "searchBar": {
       "texts": ["Search apps & games", "Search for apps", "البحث عن التطبيقات والألعاب", "البحث عن تطبيقات"],

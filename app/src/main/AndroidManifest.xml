@@ -38,6 +38,10 @@
         </activity>
 
         <activity
+            android:name=".ui.PermissionSetupActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.LiveStageActivity"
             android:exported="false"
             android:launchMode="singleTop"
