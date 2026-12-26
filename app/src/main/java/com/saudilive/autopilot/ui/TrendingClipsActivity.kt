@@ -183,7 +183,7 @@ private fun TrendingClipsStageScreen(bannerTitle: String) {
 
     LaunchedEffect(currentClip) {
         val clip = currentClip ?: return@LaunchedEffect
-        val maxWatchMs = (clip.durationSec.coerceIn(10, 95) + 8) * 1000L
+        val maxWatchMs = (clip.durationSec.coerceIn(10, 125) + 8) * 1000L
         val startedAt = System.currentTimeMillis()
         while (currentClip?.id == clip.id) {
             val dur = exoPlayer.duration
