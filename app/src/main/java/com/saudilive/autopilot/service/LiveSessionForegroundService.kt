@@ -69,6 +69,8 @@ class LiveSessionForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var sessionJob: Job? = null
+    @Volatile
+    private var liveFlowStarted = false
     private var wakeLock: PowerManager.WakeLock? = null
     private var ttsManager: ArabicTtsManager? = null
 
@@ -108,11 +110,12 @@ class LiveSessionForegroundService : Service() {
             val reason = e.message ?: e.javaClass.simpleName
             log(AppDatabase.getInstance(this), "ERROR", "Session failed: $reason")
             AlertNotifier.sendAlert(this, "Autopilot Stopped", reason)
-            stopSession("Error: $reason")
+            if (liveFlowStarted) stopSession("Error: $reason") else finishService("Error: $reason")
         }
     }
 
     private suspend fun runSession() {
+        liveFlowStarted = false
         val prefs = AppPreferences(this)
         val db = AppDatabase.getInstance(this)
         val a11y = AutopilotAccessibilityService.instance
@@ -158,6 +161,7 @@ class LiveSessionForegroundService : Service() {
             }
         }
 
+        liveFlowStarted = true
         val tiktokResult = a11y.startTikTokLiveFlow(
             title = plan.title,
             onLog = { msg -> scope.launch { log(db, "INFO", msg) } }
