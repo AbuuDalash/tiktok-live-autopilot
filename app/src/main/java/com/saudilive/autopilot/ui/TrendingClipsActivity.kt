@@ -72,6 +72,8 @@ class TrendingClipsActivity : ComponentActivity() {
         const val EXTRA_TITLE = "extra_title"
     }
 
+    private var isForeground by mutableStateOf(true)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -79,16 +81,26 @@ class TrendingClipsActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    TrendingClipsStageScreen(bannerTitle = bannerTitle)
+                    TrendingClipsStageScreen(bannerTitle = bannerTitle, isForeground = isForeground)
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        isForeground = true
+    }
+
+    override fun onStop() {
+        isForeground = false
+        super.onStop()
     }
 }
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun TrendingClipsStageScreen(bannerTitle: String) {
+private fun TrendingClipsStageScreen(bannerTitle: String, isForeground: Boolean) {
     val context = LocalContext.current
     val prefs = remember { AppPreferences(context) }
     val repository = remember { TrendingClipRepository() }
@@ -151,11 +163,28 @@ private fun TrendingClipsStageScreen(bannerTitle: String) {
         }
     }
 
+    LaunchedEffect(isForeground) {
+        if (isForeground) {
+            if (currentClip != null) {
+                exoPlayer.playWhenReady = true
+            }
+        } else {
+            exoPlayer.playWhenReady = false
+            exoPlayer.pause()
+            edgeTts.stop()
+        }
+    }
+
     val prefetchScope = rememberCoroutineScope()
     var prefetchedDeferred by remember { mutableStateOf<Deferred<TrendingClip?>?>(null) }
 
-    LaunchedEffect(advanceSignal) {
+    LaunchedEffect(advanceSignal, isForeground) {
+        if (!isForeground) return@LaunchedEffect
+        val alreadyLoadedForSignal = currentClip != null && clipNumber > advanceSignal
+        if (alreadyLoadedForSignal) return@LaunchedEffect
+
         val next = prefetchedDeferred?.await() ?: repository.nextTranslatedClip()
+        if (!isForeground) return@LaunchedEffect
         prefetchedDeferred = prefetchScope.async(Dispatchers.IO) {
             runCatching { repository.nextTranslatedClip() }.getOrNull()
         }
@@ -183,11 +212,12 @@ private fun TrendingClipsStageScreen(bannerTitle: String) {
         }
     }
 
-    LaunchedEffect(currentClip) {
+    LaunchedEffect(currentClip, isForeground) {
+        if (!isForeground) return@LaunchedEffect
         val clip = currentClip ?: return@LaunchedEffect
         val maxWatchMs = (clip.durationSec.coerceIn(10, 125) + 8) * 1000L
         val startedAt = System.currentTimeMillis()
-        while (currentClip?.id == clip.id) {
+        while (isForeground && currentClip?.id == clip.id) {
             val dur = exoPlayer.duration
             val pos = exoPlayer.currentPosition
             val frac = if (dur > 0L) {
