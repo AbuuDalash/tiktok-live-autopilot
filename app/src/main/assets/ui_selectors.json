@@ -16,8 +16,8 @@
       "viewIds": []
     },
     "mobileGamingMode": {
-      "texts": ["Mobile Gaming", "ألعاب الجوال", "ألعاب الهاتف", "Device Camera", "كاميرا الجهاز"],
-      "contentDescriptions": ["Mobile Gaming", "ألعاب الجوال"],
+      "texts": ["Mobile gaming", "Mobile Gaming", "ألعاب الجوال", "ألعاب الهاتف"],
+      "contentDescriptions": ["Mobile gaming", "Mobile Gaming", "ألعاب الجوال"],
       "viewIds": []
     },
     "titleInput": {

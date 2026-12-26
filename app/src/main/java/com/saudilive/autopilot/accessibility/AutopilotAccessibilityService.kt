@@ -1,7 +1,10 @@
 package com.saudilive.autopilot.accessibility
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
 import android.content.Intent
+import android.graphics.Path
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -82,22 +85,49 @@ class AutopilotAccessibilityService : AccessibilityService() {
 
         detectSafetyStopReason(config)?.let { return Result.failure(IllegalStateException(it)) }
 
-        onLog("Tapping '+' create button...")
-        if (!clickSelectorWithRetry(config.tiktok.createButton)) {
-            return Result.failure(IllegalStateException("Could not find TikTok '+' button"))
-        }
-        humanDelay(1600, 2800)
+        if (isOnTikTokLiveSetupScreen(config)) {
+            onLog("Already on TikTok LIVE setup screen; skipping '+' and LIVE tab.")
+        } else {
+            onLog("Tapping '+' create button...")
+            if (!clickSelectorWithRetry(config.tiktok.createButton)) {
+                if (!isOnTikTokLiveSetupScreen(config)) {
+                    return Result.failure(IllegalStateException("Could not find TikTok '+' button"))
+                }
+            }
+            humanDelay(1600, 2800)
 
-        detectSafetyStopReason(config)?.let { return Result.failure(IllegalStateException(it)) }
+            detectSafetyStopReason(config)?.let { return Result.failure(IllegalStateException(it)) }
 
-        onLog("Switching to LIVE tab...")
-        if (!clickSelectorWithRetry(config.tiktok.liveTab)) {
-            return Result.failure(IllegalStateException("Could not find LIVE tab"))
+            if (isOnTikTokLiveSetupScreen(config)) {
+                onLog("TikTok opened directly on LIVE tab.")
+            } else {
+                onLog("Switching to LIVE tab...")
+                var onLive = clickSelectorWithRetry(config.tiktok.liveTab)
+                if (!onLive) {
+                    onLive = isOnTikTokLiveSetupScreen(config)
+                }
+                if (!onLive) {
+                    onLog("LIVE tab not directly clickable; attempting horizontal tab swipe...")
+                    swipeBottomTabBar(leftToRight = false)
+                    humanDelay(1000, 1500)
+                    onLive = isOnTikTokLiveSetupScreen(config) ||
+                        clickSelectorWithRetry(config.tiktok.liveTab, attempts = 2)
+                }
+                if (!onLive) {
+                    swipeBottomTabBar(leftToRight = true)
+                    humanDelay(1000, 1500)
+                    onLive = isOnTikTokLiveSetupScreen(config) ||
+                        clickSelectorWithRetry(config.tiktok.liveTab, attempts = 2)
+                }
+                if (!onLive) {
+                    return Result.failure(IllegalStateException("Could not find LIVE tab"))
+                }
+            }
+            humanDelay(1400, 2200)
         }
-        humanDelay(1600, 2600)
 
         onLog("Selecting Mobile Gaming / Screen Share mode...")
-        clickSelectorWithRetry(config.tiktok.mobileGamingMode, attempts = 2)
+        clickSelectorWithRetry(config.tiktok.mobileGamingMode, attempts = 3)
         humanDelay(1000, 1800)
 
         onLog("Entering Live title: $title")
@@ -300,15 +330,46 @@ class AutopilotAccessibilityService : AccessibilityService() {
         return found
     }
 
+    private fun isOnTikTokLiveSetupScreen(config: SelectorConfig): Boolean {
+        val root = rootInActiveWindow ?: return false
+        return findNode(root, config.tiktok.goLiveButton) != null ||
+            findNode(root, config.tiktok.mobileGamingMode) != null
+    }
+
+    private fun swipeBottomTabBar(leftToRight: Boolean) {
+        val dm = resources.displayMetrics
+        val y = dm.heightPixels * 0.90f
+        val startX = if (leftToRight) dm.widthPixels * 0.25f else dm.widthPixels * 0.75f
+        val endX = if (leftToRight) dm.widthPixels * 0.75f else dm.widthPixels * 0.25f
+        val path = Path().apply {
+            moveTo(startX, y)
+            lineTo(endX, y)
+        }
+        val stroke = GestureDescription.StrokeDescription(path, 0L, 260L)
+        dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+    }
+
     private fun clickNodeOrParent(node: AccessibilityNodeInfo?): Boolean {
-        var current = node
+        if (node == null) return false
+        var current: AccessibilityNodeInfo? = node
         while (current != null) {
             if (current.isClickable) {
                 return current.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
             current = current.parent
         }
-        return false
+        return tapNodeBounds(node)
+    }
+
+    private fun tapNodeBounds(node: AccessibilityNodeInfo): Boolean {
+        val rect = Rect()
+        node.getBoundsInScreen(rect)
+        if (rect.isEmpty || rect.centerX() <= 0 || rect.centerY() <= 0) return false
+        val path = Path().apply {
+            moveTo(rect.centerX().toFloat(), rect.centerY().toFloat())
+        }
+        val stroke = GestureDescription.StrokeDescription(path, 0L, 80L)
+        return dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
     }
 
     private fun collectVisibleText(root: AccessibilityNodeInfo): String {

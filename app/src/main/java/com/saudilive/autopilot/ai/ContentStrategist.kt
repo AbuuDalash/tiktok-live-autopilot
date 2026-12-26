@@ -27,16 +27,14 @@ class ContentStrategist(
     private val gson = Gson()
 
     private val offlineSaudiTitles = listOf(
-        "سوالف وتحدي أسئلة الرياض الليلة — حياكم",
-        "أقوى تطبيقات مجانية لجوالك اليوم مع شرح مباشر",
+        "أقوى مقاطع الترند العالمي مترجمة للعربي HD — حياكم",
+        "مقاطع أجنبية ترند اليوم مع ترجمة وتعليق سعودي مباشر",
+        "تقييم مقاطع الترند العالمي — اكتب رأيك بالتعليقات!",
+        "سهرة مقاطع عالمية مترجمة — كبّس الشاشة والهدايا مفتوحة",
+        "أغرب لقطات الترند العالمي اليوم مترجمة بالعربي",
+        "مقاطع ترند بدون توقف بجودة عالية — مين يقيّم ١٠/١٠؟",
         "تحدي الثقافة السعودية السريع — شاركنا بالتعليقات",
-        "تجربة أدوات ذكاء اصطناعي مجانية على الهواء مباشرة",
-        "سهرة خليجية: أسئلة وتصويت مباشر والهدف مفتوح",
-        "شرح تطبيقات مفيدة توفر وقتك كل يوم — لايف",
-        "تحدي الألغاز السعودي — مين يجاوب أسرع؟",
-        "أفضل برامج مجانية تستاهل التحميل اليوم",
-        "بث تفاعلي مباشر: تصويت الجمهور وتحدي النقاط",
-        "جولة مباشرة في تطبيقات جديدة ومفيدة للجميع"
+        "بث تفاعلي مباشر: تصويت الجمهور وتحدي النقاط"
     )
 
     suspend fun createPlan(): StreamPlan {
@@ -48,7 +46,7 @@ class ContentStrategist(
         val systemPrompt = """
             You are a Saudi Arabic TikTok Live content strategist focused on maximizing viewer engagement, watch time, follows, likes, and gifts.
             Respond ONLY with valid JSON:
-            {"title":"...","mode":"APP_TUTORIALS or LIVE_STAGE","app_query":"optional free Play Store app name","opening_line":"short Saudi Arabic greeting"}
+            {"title":"...","mode":"TRENDING_CLIPS or APP_TUTORIALS or LIVE_STAGE","app_query":"optional free Play Store app name","opening_line":"short Saudi Arabic greeting"}
             Rules:
             - Title must be natural Saudi Arabic, engaging, <= 32 characters, and NOT in the recent titles list.
             - If mode is APP_TUTORIALS, pick a popular free utility/AI/productivity app on Google Play.
@@ -66,13 +64,14 @@ class ContentStrategist(
         }
 
         val resolvedMode = when (requestedMode) {
+            ContentMode.TRENDING_CLIPS -> ContentMode.TRENDING_CLIPS
             ContentMode.LIVE_STAGE -> ContentMode.LIVE_STAGE
-            ContentMode.APP_TUTORIALS -> if (canInstall) ContentMode.APP_TUTORIALS else ContentMode.LIVE_STAGE
+            ContentMode.APP_TUTORIALS -> if (canInstall) ContentMode.APP_TUTORIALS else ContentMode.TRENDING_CLIPS
             ContentMode.AUTO -> {
-                if (canInstall && parsed?.mode?.equals("APP_TUTORIALS", ignoreCase = true) == true) {
-                    ContentMode.APP_TUTORIALS
-                } else {
-                    ContentMode.LIVE_STAGE
+                when {
+                    canInstall && parsed?.mode?.equals("APP_TUTORIALS", ignoreCase = true) == true -> ContentMode.APP_TUTORIALS
+                    parsed?.mode?.equals("LIVE_STAGE", ignoreCase = true) == true -> ContentMode.LIVE_STAGE
+                    else -> ContentMode.TRENDING_CLIPS
                 }
             }
         }

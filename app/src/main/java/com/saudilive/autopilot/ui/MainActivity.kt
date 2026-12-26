@@ -212,6 +212,15 @@ private fun DashboardTab() {
 
         OutlinedButton(
             onClick = {
+                context.startActivity(Intent(context, TrendingClipsActivity::class.java))
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Preview Trending Clips (HD Arabic)")
+        }
+
+        OutlinedButton(
+            onClick = {
                 context.startActivity(Intent(context, LiveStageActivity::class.java))
             },
             modifier = Modifier.fillMaxWidth()
@@ -303,14 +312,16 @@ private fun SettingsTab() {
         Slider(value = ttsRate, onValueChange = { ttsRate = it }, valueRange = 0.7f..1.4f)
 
         Text("Content Mode", fontWeight = FontWeight.Bold)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ContentMode.entries.forEach { mode ->
-                val selected = contentMode == mode
-                OutlinedButton(
-                    onClick = { contentMode = mode },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(if (selected) "* ${mode.name}" else mode.name, maxLines = 1)
+        ContentMode.entries.chunked(2).forEach { rowModes ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowModes.forEach { mode ->
+                    val selected = contentMode == mode
+                    OutlinedButton(
+                        onClick = { contentMode = mode },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (selected) "* ${mode.labelEn}" else mode.labelEn, maxLines = 1)
+                    }
                 }
             }
         }
