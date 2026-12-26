@@ -4,9 +4,12 @@ import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.saudilive.autopilot.accessibility.AutopilotAccessibilityService
 import com.saudilive.autopilot.ai.ContentStrategist
@@ -18,11 +21,13 @@ import com.saudilive.autopilot.data.AppPreferences
 import com.saudilive.autopilot.data.ContentMode
 import com.saudilive.autopilot.ui.LiveStageActivity
 import com.saudilive.autopilot.ui.TrendingClipsActivity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +69,8 @@ class LiveSessionForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var sessionJob: Job? = null
+    @Volatile
+    private var liveFlowStarted = false
     private var wakeLock: PowerManager.WakeLock? = null
     private var ttsManager: ArabicTtsManager? = null
 
@@ -76,16 +83,39 @@ class LiveSessionForegroundService : Service() {
                 scope.launch { stopSession("Stopped by user") }
             }
             else -> {
-                startForeground(NOTIFICATION_ID, buildNotification("Starting Live session..."))
+                ServiceCompat.startForeground(
+                    this,
+                    NOTIFICATION_ID,
+                    buildNotification("Starting Live session..."),
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                    } else {
+                        0
+                    }
+                )
                 if (sessionJob?.isActive != true) {
-                    sessionJob = scope.launch { runSession() }
+                    sessionJob = scope.launch { runSessionSafely() }
                 }
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
+    }
+
+    private suspend fun runSessionSafely() {
+        try {
+            runSession()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val reason = e.message ?: e.javaClass.simpleName
+            log(AppDatabase.getInstance(this), "ERROR", "Session failed: $reason")
+            AlertNotifier.sendAlert(this, "Autopilot Stopped", reason)
+            if (liveFlowStarted) stopSession("Error: $reason") else finishService("Error: $reason")
+        }
     }
 
     private suspend fun runSession() {
+        liveFlowStarted = false
         val prefs = AppPreferences(this)
         val db = AppDatabase.getInstance(this)
         val a11y = AutopilotAccessibilityService.instance
@@ -131,6 +161,7 @@ class LiveSessionForegroundService : Service() {
             }
         }
 
+        liveFlowStarted = true
         val tiktokResult = a11y.startTikTokLiveFlow(
             title = plan.title,
             onLog = { msg -> scope.launch { log(db, "INFO", msg) } }
@@ -203,7 +234,8 @@ class LiveSessionForegroundService : Service() {
     private suspend fun stopSession(reason: String) {
         val db = AppDatabase.getInstance(this)
         log(db, "INFO", "Stopping Live session: $reason")
-        sessionJob?.cancel()
+        val job = sessionJob
+        if (job != null && job != currentCoroutineContext()[Job]) job.cancel()
         ttsManager?.stop()
         AutopilotAccessibilityService.instance?.stopTikTokLiveFlow { msg ->
             scope.launch { log(db, "INFO", msg) }
