@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -231,7 +230,7 @@ class LiveSessionForegroundService : Service() {
         val db = AppDatabase.getInstance(this)
         log(db, "INFO", "Stopping Live session: $reason")
         val job = sessionJob
-        if (job != null && job != currentCoroutineContext()[Job]) job.cancelAndJoin()
+        if (job != null && job != currentCoroutineContext()[Job]) job.cancel()
         ttsManager?.stop()
         AutopilotAccessibilityService.instance?.stopTikTokLiveFlow { msg ->
             scope.launch { log(db, "INFO", msg) }
