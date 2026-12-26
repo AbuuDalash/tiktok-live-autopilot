@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 enum class ContentMode(val labelEn: String, val labelAr: String) {
+    TRENDING_CLIPS("Trending Clips (HD Arabic)", "كليبات ترند مترجمة HD"),
     AUTO("Auto (AI Decides)", "تلقائي (يقرر الذكاء الاصطناعي)"),
     APP_TUTORIALS("App Tutorials", "شرح التطبيقات"),
     LIVE_STAGE("Live Stage (Trivia/Polls)", "مسرح البث (أسئلة وتحديات)")
@@ -43,8 +44,8 @@ class AppPreferences(context: Context) {
 
     var contentMode: ContentMode
         get() {
-            val raw = prefs.getString("content_mode", ContentMode.AUTO.name) ?: ContentMode.AUTO.name
-            return runCatching { ContentMode.valueOf(raw) }.getOrDefault(ContentMode.AUTO)
+            val raw = prefs.getString("content_mode", ContentMode.TRENDING_CLIPS.name) ?: ContentMode.TRENDING_CLIPS.name
+            return runCatching { ContentMode.valueOf(raw) }.getOrDefault(ContentMode.TRENDING_CLIPS)
         }
         set(value) = prefs.edit().putString("content_mode", value.name).apply()
 

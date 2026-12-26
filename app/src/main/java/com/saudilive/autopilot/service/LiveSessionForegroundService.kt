@@ -17,6 +17,7 @@ import com.saudilive.autopilot.data.AppDatabase
 import com.saudilive.autopilot.data.AppPreferences
 import com.saudilive.autopilot.data.ContentMode
 import com.saudilive.autopilot.ui.LiveStageActivity
+import com.saudilive.autopilot.ui.TrendingClipsActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -155,10 +156,14 @@ class LiveSessionForegroundService : Service() {
             activeMode = effectiveMode.labelEn
         )
         log(db, "INFO", "Broadcast active. Target duration: $totalMinutes min.")
-        ttsManager?.speak(plan.hostOpeningLine)
 
-        if (effectiveMode == ContentMode.LIVE_STAGE) {
-            launchLiveStage(plan.title)
+        when (effectiveMode) {
+            ContentMode.TRENDING_CLIPS -> launchTrendingClips(plan.title)
+            ContentMode.LIVE_STAGE -> {
+                ttsManager?.speak(plan.hostOpeningLine)
+                launchLiveStage(plan.title)
+            }
+            else -> ttsManager?.speak(plan.hostOpeningLine)
         }
 
         val hostAgent = VlmHostAgent(prefs)
@@ -219,6 +224,14 @@ class LiveSessionForegroundService : Service() {
         val intent = Intent(this, LiveStageActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra(LiveStageActivity.EXTRA_TITLE, title)
+        }
+        startActivity(intent)
+    }
+
+    private fun launchTrendingClips(title: String) {
+        val intent = Intent(this, TrendingClipsActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(TrendingClipsActivity.EXTRA_TITLE, title)
         }
         startActivity(intent)
     }
