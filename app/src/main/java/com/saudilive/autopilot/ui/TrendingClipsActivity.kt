@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +60,9 @@ import com.saudilive.autopilot.audio.EdgeTtsClient
 import com.saudilive.autopilot.data.AppPreferences
 import com.saudilive.autopilot.media.TrendingClip
 import com.saudilive.autopilot.media.TrendingClipRepository
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -148,11 +151,14 @@ private fun TrendingClipsStageScreen(bannerTitle: String) {
         }
     }
 
-    var prefetchedClip by remember { mutableStateOf<TrendingClip?>(null) }
+    val prefetchScope = rememberCoroutineScope()
+    var prefetchedDeferred by remember { mutableStateOf<Deferred<TrendingClip?>?>(null) }
 
     LaunchedEffect(advanceSignal) {
-        val next = prefetchedClip ?: repository.nextTranslatedClip()
-        prefetchedClip = null
+        val next = prefetchedDeferred?.await() ?: repository.nextTranslatedClip()
+        prefetchedDeferred = prefetchScope.async(Dispatchers.IO) {
+            runCatching { repository.nextTranslatedClip() }.getOrNull()
+        }
         triedFallbackUrl = false
         currentClip = next
         clipNumber += 1
@@ -162,10 +168,6 @@ private fun TrendingClipsStageScreen(bannerTitle: String) {
         exoPlayer.setMediaItem(MediaItem.fromUri(next.videoUrl))
         exoPlayer.prepare()
         exoPlayer.playWhenReady = true
-
-        launch(Dispatchers.IO) {
-            prefetchedClip = runCatching { repository.nextTranslatedClip() }.getOrNull()
-        }
 
         launch {
             edgeTts.speak(
